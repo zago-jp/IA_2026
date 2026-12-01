@@ -1,119 +1,57 @@
-# IA 2026 — Trabalho 1: Planejamento de Rotas em Barra do Garças
+# Planejamento de rotas em Barra do Garças
 
-## Requisitos
+Projeto da disciplina de Inteligência Artificial da UFMT. Usa dados viários do OpenStreetMap para estudar duas estratégias de busca de menor caminho e exibir o trajeto em um mapa interativo.
 
-- Python 3.12+
-- Dependências: instale com `pip install -r requirements.txt` (se houver) ou manualmente conforme os imports dos arquivos
+- **UCS (busca de custo uniforme)** prioriza o custo acumulado `g(n)`.
+- **A\*** prioriza `g(n) + h(n)`, com uma estimativa de distância geográfica em linha reta até o destino.
+- **Rotas com paradas** calculam um caminho para cada trecho consecutivo, mantendo a ordem escolhida pelo usuário.
 
----
+## Instalação
 
-## Estrutura do Projeto
+Com Python 3.12 ou superior, execute a partir da raiz:
 
-```
-trabalho/
-├── data/
-│   ├── barra-do-garcas.pbf       # Mapa OSM da cidade
-│   └── bg-landmarks.json         # Pontos de interesse
-├── a_start.py                    # Implementação do A*
-├── ucs.py                        # Implementação do UCS
-├── search_base.py                # Classes base (SearchProblem, Node, State...)
-├── map_util.py                   # Utilitários do mapa
-├── util.py                       # PriorityQueue e utilitários gerais
-├── visualization.py              # Visualização no navegador
-├── view.py                       # Menu interativo (parte 2)
-├── trab-parte1.py                # Problema 1: caminho mínimo A → B
-└── trab-parte2.py                # Problema 2: rota com waypoints
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
----
+No PowerShell, ative o ambiente com `.\.venv\Scripts\Activate.ps1` no lugar de `source`.
 
-## Parte 1 — Caminho Mínimo entre Dois Pontos
+## Execução
 
-### O que foi implementado
+| Modo | Comando |
+| --- | --- |
+| Rota de exemplo com origem e destino fixos | `python trab-parte1.py` |
+| Menu interativo para escolher origem, paradas e algoritmo | `python trab-parte2.py` |
+| Abrir o mapa com o trajeto de exemplo do JSON | `python visualization.py --path-file path.json` |
 
-- **`ShortestPathProblem`** (`trab-parte1.py`): define o problema de busca concreto com origem, destino e mapa
-- **`successors()`**: itera sobre os vizinhos do nó atual no grafo via `city_map.distances`
-- **`h()`**: heurística de distância em linha reta entre o estado atual e o objetivo via `compute_distance()`
-- **`ucs.py`**: Uniform Cost Search completo com fila de prioridade por `g(n)`
-- **`a_start.py`**: A* completo com fila de prioridade por `f(n) = g(n) + h(n)`
+**Rota com paradas.** No menu, use **1** para escolher a origem e **2** para inserir cada parada. A última parada é o destino. Use **4 → 2** para selecionar A* e **0** para calcular a rota e abrir o mapa.
 
-### Como usar
+**Rota fixa.** A origem e o destino do exemplo estão no bloco principal de [`trab-parte1.py`](trab-parte1.py). Para executar com A*, selecione `Algoritmo = 2` na sua cópia local. Consulte os pontos disponíveis em [`data/bg-landmarks.json`](data/bg-landmarks.json).
 
-Edite o `trab-parte1.py` e defina origem e destino:
+**Estado do UCS.** A implementação publicada em [`ucs.py`](ucs.py) lança `NameError` ao expandir os vizinhos. Para executar uma busca na versão atual, selecione A*. A visualização do trajeto já salvo em `path.json` independe do algoritmo.
 
-```python
-start = location_from_tag("landmark=ufmt-biblioteca", city_map)
-end   = location_from_tag("landmark=madre-marta",     city_map)
-```
+## Resultados do A*
 
-Para rodar com **A\***:
-```cmd
-python trab-parte1.py
-```
+Origem em todas as rotas: Biblioteca da UFMT. O tempo é a mediana de cinco execuções em Python 3.12, medindo a busca sem carregar o mapa ou renderizar a visualização.
 
-Para rodar com **UCS**, descomente o bloco da UCS e comente o do A* no `__main__`.
+| Destino | Custo (m) | Nós explorados | Tempo mediano (ms) |
+| --- | ---: | ---: | ---: |
+| Madre Marta | 6.458,25 | 653 | 2,84 |
+| Águas Quentes | 12.498,63 | 4.553 | 22,61 |
+| Fórum | 5.883,77 | 1.452 | 6,67 |
+| Prefeitura | 6.086,43 | 595 | 2,60 |
+| Banco do Brasil | 6.137,44 | 347 | 1,36 |
 
-O mapa abre automaticamente no navegador em `http://127.0.0.1:<porta>`.
+## Estrutura
 
-> **Windows:** se o mapa não abrir, libere o Python no Firewall:
-> ```cmd
-> netsh advfirewall firewall add rule name="Python314" dir=in action=allow program="C:\Python314\python.exe" enable=yes
-> ```
+| Arquivo | Papel |
+| --- | --- |
+| [`ucs.py`](ucs.py) e [`a_start.py`](a_start.py) | Algoritmos de busca |
+| [`trab-parte1.py`](trab-parte1.py) e [`trab-parte2.py`](trab-parte2.py) | Busca ponto a ponto e busca com paradas |
+| [`map_util.py`](map_util.py) e [`data/`](data/) | Leitura do mapa em formato PBF, construção do grafo e pontos de interesse |
+| [`visualization.py`](visualization.py) | Visualização com Plotly |
+| [Relatório acadêmico](Relatório_Trabalho_IA_2026.pdf) | Metodologia e resultados do trabalho original |
 
----
-
-## Parte 2 — Rota com Waypoints Intermediários
-
-### O que foi implementado
-
-- **`WaypointsShortestPathProblem`** (`trab-parte2.py`): estende `SearchProblem` para rotas com múltiplas paradas, resolve trecho a trecho
-- **`successors()`**: mesma lógica da parte 1
-- **`h()`**: mesma heurística de linha reta da parte 1
-- **`map_util.py`**: adicionada `location_from_tag_id()` para buscar landmark por índice numérico
-- **`view.py`**: classe `Menu` com interface interativa para montar a rota
-- Suporte a escolha de algoritmo (**UCS** ou **A\***) direto no menu
-
-### Como usar — Modo Interativo
-
-```cmd
-python trab-parte2.py
-```
-
-O menu apresenta as opções:
-
-```
-1 - Adicionar inicio: <ponto atual>
-2 - Adicionar parada
-3 - Remover parada
-4 - Algoritmo de busca: UCS | A*
-0 - Realizar Rota
-```
-
-1. Escolha **1** para definir o ponto de partida
-2. Escolha **2** para adicionar paradas (a última parada adicionada é o destino final)
-3. Escolha **4** para alternar entre UCS e A* (padrão: UCS)
-4. Escolha **0** para executar a rota
-
-### Como usar — Modo Testes
-
-No final do `trab-parte2.py` existe um bloco de testes que roda automaticamente várias rotas comparando UCS e A*, sem abrir o mapa:
-
-```cmd
-python trab-parte2.py
-```
-
-A saída mostra uma tabela com origem, waypoints, destino, nós explorados por cada algoritmo, tempo e custo total, e ao final as médias e a redução percentual de nós do A* em relação à UCS.
-
----
-
-## Pontos de Interesse Disponíveis
-
-Para ver todos os landmarks disponíveis no mapa, rode no Python:
-
-```python
-from map_util import create_bg_map
-city_map = create_bg_map()
-for tag in city_map.tags:
-    if tag.startswith("landmark="):
-        print(tag)
-```
+Dados cartográficos de [OpenStreetMap](https://www.openstreetmap.org/copyright).
