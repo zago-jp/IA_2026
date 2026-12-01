@@ -20,3 +20,9 @@ jobs:
           custo() { sed -nE 's/^Algoritmo: [^|]+\| Custo: ([0-9.]+) m .*/\1/p' "$1"; }
           ucs=$(custo "$RUNNER_TEMP/ucs")
           test -n "$ucs" && test "$ucs" = "$(custo "$RUNNER_TEMP/astar")"
+      - name: Executar o exemplo padrão com renderização sem navegador
+        env:
+          PLOTLY_RENDERER: json
+        run: |
+          python trab-parte1.py > /dev/null
+          python -c "import json; assert len(json.load(open('path.json'))['path']) > 1"

@@ -41,6 +41,8 @@ No PowerShell, a partir da raiz, os comandos abaixo comparam a mesma rota sem ab
 
 Cada linha informa o algoritmo, o custo em metros, os estados explorados e a duração de `solve` em milissegundos. O cronômetro exclui a leitura do PBF e a renderização. Para comparar tempos, repita cada comando no mesmo ambiente e use a mediana.
 
+Na [execução de referência](https://github.com/zago-jp/IA_2026/actions/runs/46728161361), UCS encontrou a rota de **6.458,25 m** após explorar **5.530 estados**. A* encontrou o mesmo custo explorando **653 estados**.
+
 ## Teste dos algoritmos
 
 Execute `python -m unittest discover -s tests -v`. O grafo do teste dá custo 8 à aresta direta de A até C e custo 3 ao caminho A → B → C. A suíte verifica os estados, as ações e o custo para os dois algoritmos, usando apenas a biblioteca padrão.
