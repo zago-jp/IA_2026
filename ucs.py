@@ -57,7 +57,7 @@ class UniformCostSearch(SearchAlgorithm):
             # Expande os filhos do nó atual
             for child in actual_node.expand(search_problem):
                 # Estado do filho
-                fiho = child.state
+                filho = child.state
                 
                 # Se o estado nunca foi alcançado ou encontramos um caminho melhor
                 if filho not in reached or child.path_cost < reached[filho].path_cost:

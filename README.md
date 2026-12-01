@@ -22,31 +22,28 @@ No PowerShell, ative o ambiente com `.\.venv\Scripts\Activate.ps1` no lugar de `
 
 ## Execução
 
-Para conhecer o projeto, abra o [mapa de exemplo](docs/rota-biblioteca-madre-marta.svg). Para explorar o trajeto interativamente depois da instalação, execute `python visualization.py --path-file path.json` a partir da raiz. O comando usa os dados viários que acompanham o projeto.
-
 | Modo | Comando |
 | --- | --- |
 | Rota de exemplo com origem e destino fixos | `python trab-parte1.py` |
 | Menu interativo para escolher origem, paradas e algoritmo | `python trab-parte2.py` |
 | Abrir o mapa com o trajeto de exemplo do JSON | `python visualization.py --path-file path.json` |
 
-**Rota com paradas.** No menu, use **1** para escolher a origem e **2** para inserir cada parada. A última parada é o destino. Para refazer o exemplo ilustrado, escolha `ufmt-biblioteca` como origem e `madre-marta` como única parada. Use **4 → 2** para selecionar A* e **0** para calcular a rota e abrir o mapa.
+**Rota com paradas.** No menu, use **1** para escolher a origem e **2** para inserir cada parada. A última parada é o destino. Use **4 → 2** para selecionar A* e **0** para calcular a rota e abrir o mapa.
 
-**Rota fixa.** A origem e o destino do exemplo estão no bloco principal de [`trab-parte1.py`](trab-parte1.py). Para executar com A*, selecione `Algoritmo = 2` na sua cópia local. Consulte os pontos disponíveis em [`data/bg-landmarks.json`](data/bg-landmarks.json).
+**Rota fixa.** O comando padrão calcula a rota da Biblioteca da UFMT até Madre Marta com UCS, salva `path.json` e abre o mapa. Use `--algoritmo astar` para selecionar A*. A opção `--sem-mapa` mantém o arquivo salvo e exibe apenas o resumo.
 
-**Estado do UCS.** Os dois programas iniciam com UCS selecionado. No primeiro vizinho, [`ucs.py`](ucs.py) atribui o estado a `fiho` e consulta `filho`, um nome indefinido. A expansão termina com `NameError`. Para executar uma busca na versão atual, selecione A*. A visualização do trajeto já salvo em `path.json` independe do algoritmo.
+No PowerShell, a partir da raiz, os comandos abaixo comparam a mesma rota sem abrir uma janela:
 
-## Resultados do A*
+```powershell
+.\.venv\Scripts\python.exe trab-parte1.py --algoritmo ucs --sem-mapa
+.\.venv\Scripts\python.exe trab-parte1.py --algoritmo astar --sem-mapa
+```
 
-Origem em todas as rotas: Biblioteca da UFMT. O tempo é a mediana de cinco execuções em Python 3.12, medindo a busca sem carregar o mapa ou renderizar a visualização.
+Cada linha informa o algoritmo, o custo em metros, os estados explorados e a duração de `solve` em milissegundos. O cronômetro exclui a leitura do PBF e a renderização. Para comparar tempos, repita cada comando no mesmo ambiente e use a mediana.
 
-| Destino | Custo (m) | Nós explorados | Tempo mediano (ms) |
-| --- | ---: | ---: | ---: |
-| Madre Marta | 6.458,25 | 653 | 2,84 |
-| Águas Quentes | 12.498,63 | 4.553 | 22,61 |
-| Fórum | 5.883,77 | 1.452 | 6,67 |
-| Prefeitura | 6.086,43 | 595 | 2,60 |
-| Banco do Brasil | 6.137,44 | 347 | 1,36 |
+## Teste dos algoritmos
+
+Execute `python -m unittest discover -s tests -v`. O grafo do teste dá custo 8 à aresta direta de A até C e custo 3 ao caminho A → B → C. A suíte verifica os estados, as ações e o custo para os dois algoritmos, usando apenas a biblioteca padrão.
 
 ## Estrutura
 
