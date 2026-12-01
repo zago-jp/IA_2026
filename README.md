@@ -22,17 +22,19 @@ No PowerShell, ative o ambiente com `.\.venv\Scripts\Activate.ps1` no lugar de `
 
 ## Execução
 
+Para conhecer o projeto, abra o [mapa de exemplo](docs/rota-biblioteca-madre-marta.svg). Para explorar o trajeto interativamente depois da instalação, execute `python visualization.py --path-file path.json` a partir da raiz. O comando usa os dados viários que acompanham o projeto.
+
 | Modo | Comando |
 | --- | --- |
 | Rota de exemplo com origem e destino fixos | `python trab-parte1.py` |
 | Menu interativo para escolher origem, paradas e algoritmo | `python trab-parte2.py` |
 | Abrir o mapa com o trajeto de exemplo do JSON | `python visualization.py --path-file path.json` |
 
-**Rota com paradas.** No menu, use **1** para escolher a origem e **2** para inserir cada parada. A última parada é o destino. Use **4 → 2** para selecionar A* e **0** para calcular a rota e abrir o mapa.
+**Rota com paradas.** No menu, use **1** para escolher a origem e **2** para inserir cada parada. A última parada é o destino. Para refazer o exemplo ilustrado, escolha `ufmt-biblioteca` como origem e `madre-marta` como única parada. Use **4 → 2** para selecionar A* e **0** para calcular a rota e abrir o mapa.
 
 **Rota fixa.** A origem e o destino do exemplo estão no bloco principal de [`trab-parte1.py`](trab-parte1.py). Para executar com A*, selecione `Algoritmo = 2` na sua cópia local. Consulte os pontos disponíveis em [`data/bg-landmarks.json`](data/bg-landmarks.json).
 
-**Estado do UCS.** A implementação publicada em [`ucs.py`](ucs.py) lança `NameError` ao expandir os vizinhos. Para executar uma busca na versão atual, selecione A*. A visualização do trajeto já salvo em `path.json` independe do algoritmo.
+**Estado do UCS.** Os dois programas iniciam com UCS selecionado. No primeiro vizinho, [`ucs.py`](ucs.py) atribui o estado a `fiho` e consulta `filho`, um nome indefinido. A expansão termina com `NameError`. Para executar uma busca na versão atual, selecione A*. A visualização do trajeto já salvo em `path.json` independe do algoritmo.
 
 ## Resultados do A*
 
