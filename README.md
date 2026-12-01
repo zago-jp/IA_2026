@@ -6,6 +6,8 @@ Projeto da disciplina de Inteligência Artificial da UFMT. Usa dados viários do
 - **A\*** prioriza `g(n) + h(n)`, com uma estimativa de distância geográfica em linha reta até o destino.
 - **Rotas com paradas** calculam um caminho para cada trecho consecutivo, mantendo a ordem escolhida pelo usuário.
 
+![Mapa do trajeto calculado pelo A* entre a Biblioteca da UFMT e Madre Marta](docs/rota-biblioteca-madre-marta.svg)
+
 ## Instalação
 
 Com Python 3.12 ou superior, execute a partir da raiz:
